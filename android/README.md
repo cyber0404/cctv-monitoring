@@ -4,7 +4,7 @@ APK Android untuk membuka dashboard CCTV Cyber004 dari server STB Anda.
 
 - Nama aplikasi: **CCTV Cyber004**
 - Package: `com.cyber004.cctv`
-- Versi: 1.0.4
+- Versi: 1.0.5
 - Android minimum: 6.0 (API 23), cocok untuk HP dan STB/TV Android
 - Created by Cyber004
 

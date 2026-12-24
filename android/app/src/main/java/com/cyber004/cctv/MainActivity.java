@@ -11,7 +11,11 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.net.http.SslError;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.SslErrorHandler;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -31,6 +35,8 @@ public class MainActivity extends Activity {
     private static final String KEY_URL = "server_url";
     private static final String DEFAULT_URL = "http://192.168.1.100:3003";
 
+    private static final int FILE_CHOOSER_REQUEST = 1001;
+    private ValueCallback<Uri[]> filePathCallback;
     private WebView webView;
     private ProgressBar progressBar;
     private String serverUrl;
@@ -81,6 +87,9 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setGeolocationEnabled(true);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -101,6 +110,18 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Sertifikat Server")
+                        .setMessage("Sertifikat HTTPS server CCTV tidak terverifikasi. "
+                                + "Lanjutkan hanya bila ini server Anda sendiri.")
+                        .setPositiveButton("Lanjutkan", (dialog, which) -> handler.proceed())
+                        .setNegativeButton("Batal", (dialog, which) -> handler.cancel())
+                        .setOnCancelListener(dialog -> handler.cancel())
+                        .show();
+            }
+
+            @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     showErrorPage();
@@ -109,6 +130,30 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
+                                             FileChooserParams fileChooserParams) {
+                if (MainActivity.this.filePathCallback != null) {
+                    MainActivity.this.filePathCallback.onReceiveValue(null);
+                }
+                MainActivity.this.filePathCallback = filePathCallback;
+                Intent intent = fileChooserParams.createIntent();
+                try {
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                } catch (Exception e) {
+                    MainActivity.this.filePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin,
+                                                           GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
+
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
@@ -139,7 +184,8 @@ public class MainActivity extends Activity {
                 + "<h1>CCTV Cyber004</h1>"
                 + "<p>Server CCTV belum bisa dihubungi.<br>Pastikan STB server menyala dan HP/TV satu jaringan,<br>"
                 + "lalu tekan tahan layar untuk mengganti alamat server.</p>"
-                + "<a href='" + serverUrl + "'>Coba Lagi</a>"
+                + "<a href='" + serverUrl.replace("&", "&amp;").replace("'", "&#39;")
+                .replace("<", "&lt;").replace(">", "&gt;") + "'>Coba Lagi</a>"
                 + "<p style='margin-top:32px;font-size:12px'>Created by Cyber004</p>"
                 + "</body></html>";
         webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
@@ -190,6 +236,19 @@ public class MainActivity extends Activity {
             builder.setNeutralButton("Muat Ulang", (dialog, which) -> webView.reload());
         }
         builder.show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
     }
 
     @Override

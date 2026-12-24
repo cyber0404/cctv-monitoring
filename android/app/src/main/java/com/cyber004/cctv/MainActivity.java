@@ -131,7 +131,6 @@ public class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
-            @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
                                              FileChooserParams fileChooserParams) {
                 if (MainActivity.this.filePathCallback != null) {
@@ -154,6 +153,7 @@ public class MainActivity extends Activity {
                 callback.invoke(origin, true, false);
             }
 
+            @Override
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);

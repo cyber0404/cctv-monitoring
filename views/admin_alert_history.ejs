@@ -1,0 +1,83 @@
+<%- include('partials/admin_header', { title: 'Riwayat Alert' }) %>
+<%- include('partials/admin_sidebar', { page: 'alerts' }) %>
+
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white mb-2">Riwayat Alert</h1>
+            <p class="text-gray-400">Semua alert yang pernah terpicu, terbaru di atas</p>
+        </div>
+        <a href="<%= base_path %>/admin/alerts" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-xl font-medium transition">Kembali ke Sistem Alert</a>
+    </div>
+
+    <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-gray-700 text-gray-400 text-sm">
+                        <th class="px-6 py-4">Waktu</th>
+                        <th class="px-6 py-4">Rule</th>
+                        <th class="px-6 py-4">Prioritas</th>
+                        <th class="px-6 py-4">Pesan</th>
+                        <th class="px-6 py-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr><td colspan="5" class="px-6 py-8 text-center text-gray-400">Memuat riwayat...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadHistory() {
+    const tbody = document.getElementById('history-body');
+    try {
+        const response = await fetch('<%= base_path %>/api/alerts/history?limit=100');
+        const data = await response.json();
+        const history = (data && data.history) || [];
+        tbody.innerHTML = '';
+        if (!history.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 5;
+            td.className = 'px-6 py-8 text-center text-gray-400';
+            td.textContent = 'Belum ada riwayat alert';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+        }
+        history.forEach(function (alert) {
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-gray-700/50 hover:bg-gray-700/30 transition';
+            const cells = [
+                alert.triggered_at ? new Date(alert.triggered_at).toLocaleString('id-ID') : '-',
+                alert.rule_name || '-',
+                (alert.priority || '-').toString().toUpperCase(),
+                alert.message || '-',
+                alert.delivered ? 'Terkirim' : 'Gagal'
+            ];
+            cells.forEach(function (text) {
+                const td = document.createElement('td');
+                td.className = 'px-6 py-4 text-sm text-gray-300';
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    } catch (error) {
+        tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'px-6 py-8 text-center text-rose-400';
+        td.textContent = 'Gagal memuat riwayat alert';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+    }
+}
+loadHistory();
+</script>
+
+<%- include('partials/admin_footer') %>

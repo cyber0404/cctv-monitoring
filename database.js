@@ -32,7 +32,11 @@ const db = new sqlite3.Database(dbPath, (err) => {
             owner_id INTEGER DEFAULT NULL,
             ai_enabled INTEGER DEFAULT 0,
             ai_line_coords TEXT DEFAULT '{"x1":0.1,"y1":0.5,"x2":0.9,"y2":0.5}',
-            ai_classes TEXT DEFAULT 'person,motorcycle,car,truck'
+            ai_classes TEXT DEFAULT 'person,motorcycle,car,truck',
+            camera_type TEXT DEFAULT 'rtsp',
+            embed_url TEXT DEFAULT NULL,
+            embed_type TEXT DEFAULT NULL,
+            enable_recording INTEGER DEFAULT 0
         )`, (err) => {
             if (err) {
                 console.error('Error creating table:', err.message);
@@ -59,7 +63,11 @@ const db = new sqlite3.Database(dbPath, (err) => {
                     { name: 'owner_id', type: 'INTEGER DEFAULT NULL' },
                     { name: 'ai_enabled', type: 'INTEGER DEFAULT 0' },
                     { name: 'ai_line_coords', type: "TEXT DEFAULT '{\"x1\":0.1,\"y1\":0.5,\"x2\":0.9,\"y2\":0.5}'" },
-                    { name: 'ai_classes', type: "TEXT DEFAULT 'person,motorcycle,car,truck'" }
+                    { name: 'ai_classes', type: "TEXT DEFAULT 'person,motorcycle,car,truck'" },
+                    { name: 'camera_type', type: "TEXT DEFAULT 'rtsp'" },
+                    { name: 'embed_url', type: 'TEXT DEFAULT NULL' },
+                    { name: 'embed_type', type: 'TEXT DEFAULT NULL' },
+                    { name: 'enable_recording', type: 'INTEGER DEFAULT 0' }
                 ];
                 extraColumns.forEach(col => {
                     db.run(`ALTER TABLE cameras ADD COLUMN ${col.name} ${col.type}`, (err) => {
@@ -335,6 +343,28 @@ const db = new sqlite3.Database(dbPath, (err) => {
         db.run(`CREATE TABLE IF NOT EXISTS alert_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             rule_id INTEGER,
+            rule_name TEXT,
+            alert_type TEXT,
+            priority TEXT DEFAULT 'medium',
+            title TEXT,
+            message TEXT,
+            data TEXT,
+            camera_id INTEGER,
+            camera_name TEXT,
+            location TEXT,
+            whatsapp_sent INTEGER DEFAULT 0,
+            telegram_sent INTEGER DEFAULT 0,
+            email_sent INTEGER DEFAULT 0,
+            push_sent INTEGER DEFAULT 0,
+            whatsapp_status TEXT,
+            telegram_status TEXT,
+            email_status TEXT,
+            push_status TEXT,
+            triggered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            acknowledged INTEGER DEFAULT 0,
+            acknowledged_by TEXT,
+            acknowledged_at DATETIME,
+            notes TEXT,
             alert_message TEXT,
             severity TEXT DEFAULT 'info',
             sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -345,6 +375,38 @@ const db = new sqlite3.Database(dbPath, (err) => {
         )`, (err) => {
             if (err && !err.message.includes('already exists')) {
                 console.error('[DB] alert_history table error:', err.message);
+            } else {
+                const histCols = [
+                    { name: 'rule_name', type: 'TEXT' },
+                    { name: 'alert_type', type: 'TEXT' },
+                    { name: 'priority', type: "TEXT DEFAULT 'medium'" },
+                    { name: 'title', type: 'TEXT' },
+                    { name: 'message', type: 'TEXT' },
+                    { name: 'data', type: 'TEXT' },
+                    { name: 'camera_id', type: 'INTEGER' },
+                    { name: 'camera_name', type: 'TEXT' },
+                    { name: 'location', type: 'TEXT' },
+                    { name: 'whatsapp_sent', type: 'INTEGER DEFAULT 0' },
+                    { name: 'telegram_sent', type: 'INTEGER DEFAULT 0' },
+                    { name: 'email_sent', type: 'INTEGER DEFAULT 0' },
+                    { name: 'push_sent', type: 'INTEGER DEFAULT 0' },
+                    { name: 'whatsapp_status', type: 'TEXT' },
+                    { name: 'telegram_status', type: 'TEXT' },
+                    { name: 'email_status', type: 'TEXT' },
+                    { name: 'push_status', type: 'TEXT' },
+                    { name: 'triggered_at', type: 'DATETIME DEFAULT CURRENT_TIMESTAMP' },
+                    { name: 'acknowledged', type: 'INTEGER DEFAULT 0' },
+                    { name: 'acknowledged_by', type: 'TEXT' },
+                    { name: 'acknowledged_at', type: 'DATETIME' },
+                    { name: 'notes', type: 'TEXT' }
+                ];
+                histCols.forEach(col => {
+                    db.run(`ALTER TABLE alert_history ADD COLUMN ${col.name} ${col.type}`, (e) => {
+                        if (e && !e.message.includes('duplicate column name')) {
+                            console.error(`Migration error adding ${col.name} to alert_history:`, e.message);
+                        }
+                    });
+                });
             }
         });
 

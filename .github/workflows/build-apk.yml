@@ -1,0 +1,60 @@
+name: Build CCTV Cyber004 APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+      - name: Verify no old branding inside APK
+        run: |
+          APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          echo "APK: $APK"
+          mkdir -p /tmp/apk-check && cd /tmp/apk-check && unzip -q "$GITHUB_WORKSPACE/$APK"
+          if grep -R -i -a -E 'ali[j]aya|ali [j]aya|ali[j]ayanet|tp[n]et|tung[k]al|goon[d]ez' . ; then
+            echo "ERROR: old branding found inside APK"
+            exit 1
+          fi
+          echo "OK: APK bersih"
+      - name: Rename APK
+        run: |
+          APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          cp "$APK" "CCTV-Cyber004-v1.0.4.apk"
+          sha256sum "CCTV-Cyber004-v1.0.4.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CCTV-Cyber004-v1.0.4
+          path: CCTV-Cyber004-v1.0.4.apk
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.4
+          name: CCTV Cyber004 APK v1.0.4
+          body: |
+            APK Android CCTV Cyber004 v1.0.4 (Created by Cyber004).
+
+            Cara pakai: instal APK, lalu isi alamat server CCTV di STB Anda,
+            contoh http://192.168.1.100:3003. Tekan tahan layar atau tombol
+            Menu untuk mengganti alamat server.
+          files: CCTV-Cyber004-v1.0.4.apk

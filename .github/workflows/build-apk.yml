@@ -39,21 +39,21 @@ jobs:
       - name: Rename APK
         run: |
           APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
-          cp "$APK" "CCTV-Cyber004-v1.0.4.apk"
-          sha256sum "CCTV-Cyber004-v1.0.4.apk"
+          cp "$APK" "CCTV-Cyber004-v1.0.5.apk"
+          sha256sum "CCTV-Cyber004-v1.0.5.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: CCTV-Cyber004-v1.0.4
-          path: CCTV-Cyber004-v1.0.4.apk
+          name: CCTV-Cyber004-v1.0.5
+          path: CCTV-Cyber004-v1.0.5.apk
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.0.4
-          name: CCTV Cyber004 APK v1.0.4
+          tag_name: apk-v1.0.5
+          name: CCTV Cyber004 APK v1.0.5
           body: |
-            APK Android CCTV Cyber004 v1.0.4 (Created by Cyber004).
+            APK Android CCTV Cyber004 v1.0.5 (Created by Cyber004).
 
             Cara pakai: instal APK, lalu isi alamat server CCTV di STB Anda,
             contoh http://192.168.1.100:3003. Tekan tahan layar atau tombol
             Menu untuk mengganti alamat server.
-          files: CCTV-Cyber004-v1.0.4.apk
+          files: CCTV-Cyber004-v1.0.5.apk

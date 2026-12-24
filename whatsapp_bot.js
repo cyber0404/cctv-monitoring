@@ -369,7 +369,7 @@ Jika Anda merasa aplikasi CCTV Monitoring System ini bermanfaat dan ingin menduk
 
 Hubungi admin untuk informasi dukungan pengembangan.
 
-Setiap donasi akan membantu kami:
+Setiap dukungan akan membantu kami:
 ✨ Mengembangkan fitur baru
 🔧 Meningkatkan performa sistem
 📚 Membuat dokumentasi lebih lengkap
@@ -378,7 +378,7 @@ Setiap donasi akan membantu kami:
 ═══════════════════════════════════════
 
 📅 *Waktu Aktivasi:* ${timestamp}
-🤖 *Bot Version:* 2.0.0
+🤖 *Bot Version:* 1.0.4
 📍 *Status:* Fully Operational
 
 Terima kasih telah menggunakan CCTV Monitoring System! 🙏
@@ -1175,17 +1175,17 @@ async function logout() {
 // Track if welcome message has been sent
 let welcomeMessageSent = false;
 
-// Function to send donation reminder
-async function sendDonationReminder(adminNumber = '') {
+// Function to send support reminder
+async function sendSupportReminder(adminNumber = '') {
     adminNumber = normalizePhoneId(adminNumber || String(_config?.whatsapp?.admin_numbers || '').split(',')[0]);
     if (!adminNumber) return false;
     if (!currentSock || !botStatus.connected) {
-        console.log('[WhatsApp] Bot belum terhubung, reminder donasi tidak dikirim');
+        console.log('[WhatsApp] Bot belum terhubung, reminder dukungan tidak dikirim');
         return false;
     }
 
     try {
-        const donationMessage = `💝 *Reminder Dukungan Pengembangan*
+        const supportMessage = `💝 *Reminder Dukungan Pengembangan*
 
 Halo! 👋
 
@@ -1195,7 +1195,7 @@ Terima kasih telah menggunakan CCTV Monitoring System. Sistem ini terus berkemba
 
 Hubungi admin untuk informasi dukungan pengembangan.
 
-✨ *Setiap donasi membantu kami untuk:*
+✨ *Setiap dukungan membantu kami untuk:*
 ✓ Mengembangkan fitur baru yang lebih canggih
 ✓ Meningkatkan performa dan stabilitas sistem
 ✓ Membuat dokumentasi lebih lengkap
@@ -1207,12 +1207,12 @@ Terima kasih atas dukungan Anda! 🙏
 Wassalamu'alaikum! 🌙`;
 
         await currentSock.sendMessage(adminNumber + '@s.whatsapp.net', { 
-            text: donationMessage 
+            text: supportMessage 
         });
-        console.log('[WhatsApp] ✅ Reminder donasi terkirim');
+        console.log('[WhatsApp] ✅ Reminder dukungan terkirim');
         return true;
     } catch (err) {
-        console.error('[WhatsApp] ❌ Gagal mengirim reminder donasi:', err.message);
+        console.error('[WhatsApp] ❌ Gagal mengirim reminder dukungan:', err.message);
         return false;
     }
 }
@@ -1222,5 +1222,5 @@ module.exports = {
     sendWA,
     getStatus,
     logout,
-    sendDonationReminder
+    sendSupportReminder
 };

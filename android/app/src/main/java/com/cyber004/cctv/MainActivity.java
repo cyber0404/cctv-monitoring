@@ -154,7 +154,6 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
                 progressBar.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);

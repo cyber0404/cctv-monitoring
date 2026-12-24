@@ -7,9 +7,23 @@ export TZ=Asia/Jakarta
 
 echo "=== CCTV Monitoring Cyber004 - Quick Install ==="
 
-# 1) Node.js wajib ada
-if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-  echo "Node.js/npm belum terinstall. Install Node.js 18+ dulu, lalu jalankan lagi: bash quick-install.sh"
+# 1) Node.js 18+ wajib ada; pasang otomatis Node 22 bila belum ada/terlalu lama
+NODE_MAJOR=0
+command -v node >/dev/null 2>&1 && NODE_MAJOR="$(node -v | sed 's/^v//' | cut -d. -f1)"
+if [ "$NODE_MAJOR" -lt 18 ] || ! command -v npm >/dev/null 2>&1; then
+  echo "Node.js belum ada/terlalu lama, memasang Node.js 22..."
+  if command -v apt-get >/dev/null 2>&1; then
+    if [ "$(id -u)" -eq 0 ]; then
+      curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs || true
+    elif command -v sudo >/dev/null 2>&1; then
+      curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs || true
+    fi
+  fi
+fi
+NODE_MAJOR=0
+command -v node >/dev/null 2>&1 && NODE_MAJOR="$(node -v | sed 's/^v//' | cut -d. -f1)"
+if [ "$NODE_MAJOR" -lt 18 ] || ! command -v npm >/dev/null 2>&1; then
+  echo "Node.js 18+/npm belum terinstall dan pemasangan otomatis gagal. Install Node.js 18+ dulu, lalu jalankan lagi: bash quick-install.sh"
   exit 1
 fi
 echo "Node: $(node -v) | npm: $(npm -v)"
@@ -70,16 +84,19 @@ if command -v pm2 >/dev/null 2>&1; then
   pm2 start index.js --name cctv-monitoring || pm2 restart cctv-monitoring
   pm2 save || true
 else
-  if [ -x ./mediamtx ] && ! pgrep -x mediamtx >/dev/null 2>&1; then
+  if [ -x ./mediamtx ] && ! curl -s -o /dev/null "http://127.0.0.1:9123/v3/config/global/get" 2>/dev/null; then
     nohup ./mediamtx ./mediamtx.yml > stream_logs/mediamtx.log 2>&1 &
   fi
-  if ! pgrep -f "node index.js" >/dev/null 2>&1; then
+  if ! curl -s -o /dev/null "http://127.0.0.1:3003/login" 2>/dev/null; then
     nohup node index.js > stream_logs/cctv-monitoring.log 2>&1 &
   fi
 fi
 
-# 7) Verifikasi hidup
-sleep 3
+# 7) Verifikasi hidup (tunggu sampai 60 detik, aplikasi butuh waktu inisialisasi)
+for i in $(seq 1 30); do
+  curl -s -o /dev/null "http://127.0.0.1:3003/login" 2>/dev/null && break
+  sleep 2
+done
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 [ -z "$IP" ] && IP="127.0.0.1"
 if curl -fsS -o /dev/null "http://127.0.0.1:3003/" 2>/dev/null || curl -s -o /dev/null "http://127.0.0.1:3003/login"; then

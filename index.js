@@ -5741,6 +5741,11 @@ app.get('/api/system/disk', requireApiAuth, (req, res) => {
     });
 });
 
+app.get('/api/mediamtx/health', requireApiAuth, async (req, res) => {
+    const available = await ensureMediaMtxAvailable().catch(() => false);
+    res.json({ success: !!available, available: !!available });
+});
+
 app.get('/api/system/version', (req, res) => {
     res.json({ version: readLocalVersion() });
 });

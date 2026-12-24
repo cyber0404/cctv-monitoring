@@ -187,15 +187,17 @@
         ptzStatusEl.classList.remove('hidden');
         ptzStatusEl.innerText = 'Mengirim perintah: ' + action.toUpperCase() + ' (Kecepatan: ' + speed + ')';
 
+        const s = parseFloat(speed) || 0.5;
+        const vec = { up: [0, s, 0], down: [0, -s, 0], left: [-s, 0, 0], right: [s, 0, 0], zoom_in: [0, 0, s], zoom_out: [0, 0, -s] }[action] || [0, 0, 0];
         try {
-            const res = await fetch('<%= base_path %>/api/onvif/ptz', {
+            const res = await fetch('<%= base_path %>/api/cameras/' + id + '/ptz', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, action, speed: parseFloat(speed) })
+                body: JSON.stringify({ action: 'move', x: vec[0], y: vec[1], zoom: vec[2] })
             });
             const data = await res.json();
             if (!data.success) {
-                ptzStatusEl.innerText = 'Gagal: ' + (data.message || 'Error tidak diketahui');
+                ptzStatusEl.innerText = 'Gagal: ' + (data.message || data.error || 'Error tidak diketahui');
                 ptzStatusEl.classList.add('text-rose-400');
             } else {
                 ptzStatusEl.classList.remove('text-rose-400');
@@ -210,10 +212,10 @@
         if (!id) return;
 
         try {
-            await fetch('<%= base_path %>/api/onvif/ptz', {
+            await fetch('<%= base_path %>/api/cameras/' + id + '/ptz', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id, action: 'stop' })
+                body: JSON.stringify({ action: 'stop' })
             });
             ptzStatusEl.innerText = 'Perintah dihentikan (STOP)';
         } catch (e) {}

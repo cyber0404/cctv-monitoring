@@ -41,7 +41,7 @@ Aplikasi ini sudah mengatur:
    sudo apt install ffmpeg -y
    ```
 
-2. **Pastikan skrip bisa dijalankan** (biasanya sudah setelah `install_ubuntu.sh`):
+2. **Pastikan skrip bisa dijalankan** (biasanya sudah setelah `quick-install.sh`):
    ```bash
    chmod +x smart_transcode.sh record_notify.sh
    ```

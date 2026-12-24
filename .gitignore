@@ -1,0 +1,34 @@
+# Dependencies & Runtime
+node_modules/
+__pycache__/
+recordings/
+stream_logs/
+*.log
+*.bak
+
+# Sensitive Credentials & Databases
+.env
+cameras.db
+cameras.db-*
+*.sqlite
+*.db
+config.json
+vapid-keys.json
+subscriptions.json
+whatsapp_lid_map.json
+auth_info_baileys/
+_update_cam*.js
+
+# Large Third-Party Binaries & AI Weights (downloaded by install.sh)
+mediamtx
+mediamtx.exe
+mobilenet.caffemodel
+yolov8n.pt
+# Cyber004: data lokal tidak ikut GitHub
+public/ai_snaps/*.jpg
+public/ai_snaps/*.png
+uploads/
+bukti_tf/
+*.BACKUP*
+*.backup
+config.json.backup

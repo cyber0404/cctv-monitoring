@@ -1,0 +1,59 @@
+{
+    "authentication": {
+        "password": "ChangeMe@Secure123456",
+        "username": "admin"
+    },
+    "map": {
+        "default_lat": -6.2517,
+        "default_lng": 107.9207,
+        "default_zoom": 13
+    },
+    "mediamtx": {
+        "api_port": 9123,
+        "hls_port": 8856,
+        "host": "127.0.0.1",
+        "public_hls_url": "",
+        "rtsp_port": 8555
+    },
+    "onvif": {
+        "enabled": true
+    },
+    "recording": {
+        "audio_bitrate": "64k",
+        "audio_enabled": true,
+        "bitrate": "800k",
+        "delete_after": "30d",
+        "enabled": true,
+        "end_time": "23:59",
+        "frame_rate": 12,
+        "max_bitrate": "900k",
+        "max_storage_percent": 90,
+        "resolution": "720p",
+        "segment_duration": "60m",
+        "start_time": "00:00",
+        "storage_path": "./recordings",
+        "video_codec": "h264"
+    },
+    "server": {
+        "base_path": "",
+        "behind_https_proxy": false,
+        "port": 3003,
+        "public_base_url": "",
+        "repository_url": "cyber0404/cctv-monitoring",
+        "session_secret": "UBAH-INI-RANDOM-32-CHAR-STRING"
+    },
+    "site": {
+        "footer": "Created by Cyber004",
+        "logo": "/icon-192x192.png",
+        "running_text": "",
+        "title": "CCTV Cyber004"
+    },
+    "telegram": {
+        "bot_token": "",
+        "chat_id": "",
+        "enabled": false
+    },
+    "whatsapp": {
+        "admin_numbers": ""
+    }
+}

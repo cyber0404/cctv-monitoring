@@ -17,7 +17,7 @@ function updateRTSPUrl(cameraName, newRTSPUrl) {
                     console.error('❌ Error update database:', err.message);
                     reject(err);
                 } else {
-                    console.log(`✅ RTSP URL untuk ${cameraName} berhasil diupdate!`);
+                    console.log(`✅ RTSP URL untuk ${cameraName} berhasil diperbarui!`);
                     console.log(`   URL baru: ${newRTSPUrl}`);
                     console.log(`   Rows affected: ${this.changes}`);
                     resolve(this.changes);
@@ -124,7 +124,7 @@ async function main() {
     const currentCameras = await checkCurrentURLs();
     
     if (currentCameras.length === 0) {
-        console.log('\n❌ Tidak ada kamera untuk diupdate');
+        console.log('\n❌ Tidak ada kamera untuk diperbarui');
         return;
     }
     
